@@ -1092,7 +1092,7 @@ Good to know:
 - The rules belong to the panel: each panel's `FilamentWarpCapacityPlugin::make()` has its own.
 
 
-**Your own policies count too.** When your app has a policy for a model of this plugin, the project templates and the roles and time off settings (`TemplateResource`, `RoleResource`, `TimeOffResource`) also ask it (`viewAny`), together with the plugin's own options — so a role that may not use the screen gets a 403 there too. Without a policy nothing changes (also with Filament's `strictAuthorization()`).
+**Your own policies count too.** When your app has a policy for a model of this plugin, the project templates and the roles and time off settings (`TemplateResource`, `RoleResource`, `TimeOffResource`) also ask it (`viewAny`), together with the plugin's own options — so a role that may not use the screen gets a 403 there too. The planner also asks your TimeOff `create` policy before adding personal time off or a holiday, and the project page asks your Template `create` policy before saving a project and its phases and bookings as a template. A denied button is hidden and its call refused. Applying a template asks its `view` policy and keeps the existing booking rules; it does not require permission to create or update templates. Without a policy nothing changes (also with Filament's `strictAuthorization()`).
 
 ## Plugin options
 
@@ -1129,6 +1129,23 @@ FilamentWarpCapacityPlugin::make()
 Leave them out to get the plugin's own headings, which are translated already.
 
 With several panels, each panel keeps its own options.
+
+### Replacing or removing a standard page
+
+Every page can be swapped for your own subclass, for example to add a header section or change a column. Pass `true` (standard), `false` (remove the page) or the name of a class that extends the standard page:
+
+```php
+FilamentWarpCapacityPlugin::make()
+    ->plannerPage(App\Filament\Pages\MyPlanner::class) // extends Qalainau\FilamentWarpCapacity\Pages\Planner
+    ->baselinesPage(false);
+```
+
+The methods are `plannerPage()`, `requestsPage()`, `demandPage()`, `baselinesPage()`, `projectsPage()`, `utilizationPage()`, `workReportPage()`, `timesheetPage()`, `approvalsPage()` and `peoplePage()`; each has a `getXxxPage()` that returns the class (or `null` when removed). A class that does not extend the standard page throws an `InvalidArgumentException`.
+
+- The slug and route name stay the same, so existing links and bookmarks keep working. Do not override `$slug` in your subclass.
+- Your `canAccessUsing()` / `canWriteUsing()` rules get the **standard** page class as `$page`, even for a swapped page, so a rule like `$page !== Projects::class` still applies to your subclass.
+- Pages that are already off through `demand(false)`, `baselines(false)`, `financials(false)`, `timesheets(false)` or `settings(false)` stay off.
+- If you remove a page, the links to it from other pages and widgets are not shown by you: check that nothing in your own pages links to it.
 
 ## Using your own time off and actuals
 

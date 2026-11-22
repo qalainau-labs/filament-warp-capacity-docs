@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-11-22
+
+### Added
+
+- Replace or remove the standard pages: `plannerPage()`, `requestsPage()`, `demandPage()`, `baselinesPage()`, `projectsPage()`, `utilizationPage()`, `workReportPage()`, `timesheetPage()`, `approvalsPage()` and `peoplePage()` (each with a `getXxxPage()`). Pass `false` to remove a page or a subclass to replace it; the URL and route name stay the same.
+
+### Fixed
+- **Chinese approval message**: the approved-on line of a timesheet had a half-width space between the date and the words in Simplified and Traditional Chinese (*2026年11月22日下午3点10分 已批准。*). It now reads *已于2026年11月22日下午3点10分批准。* (zh_CN) and *已於…核准。* (zh_TW).
+
+- Time off and templates created, changed or deleted from the planner and project pages now also ask your policy (`create`, `update`, `delete`), like their resources do; the buttons are hidden and the calls refused for someone your policy does not allow.
+
+- **Placeholder candidates look from today in the panel's time zone**: when a placeholder had no bookings yet, the "free time" of each candidate was counted from the app's UTC date, so with the panel set to e.g. America/New_York, the panel's today fell outside the counted period during the UTC night. It now starts from the panel's today. The pages' own "today" (Planner, Projects, People, Utilization) is now a plain date at midnight of the app's time zone, like the date columns, so comparing it with a booking's dates no longer shifts by the offset (e.g. 5 hours for New York).
+- **Page access rules on a replaced page**: when the app replaced a standard page or resource with a subclass (`xxxPage()`/`xxxResource()`), `canAccessUsing()` and `canWriteUsing()` received the subclass as `$page`, so a rule such as `$page !== Projects::class` did not match and a page the app had closed still opened (HTTP 200). `$page` is now always the plugin's own standard class, whatever the app swaps in. A rule that compared `$page` with the app's own subclass must compare with the standard class instead.
+
 ## [1.0.1] - 2026-11-20
 
 ### Fixed

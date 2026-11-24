@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-11-24
+
+### Fixed
+
+- **Repeat fields in the booking form**: in the planner’s *Book someone* and *Add placeholder* windows, the *Only on* weekdays were squeezed into seven narrow columns, so each name broke into one letter per line (*M / o / n*), and the *Repeat* choice beside them was cut off (*Every w…*). The weekdays now sit in two rows of four across the window, with *Repeat* below them, and both read in full in every language, on phones too.
+- **Work types description in Japanese and Chinese**: the description of the *Work types for every project* window had a half-width space between its two sentences in Japanese and Chinese (*…など）。 入れておくと…*). The sentences now join without it.
+
 ## [1.1.0] - 2026-11-22
 
 ### Added

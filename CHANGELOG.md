@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.2] - 2026-11-26
+
+### Fixed
+
+- **"Work types for every project" started with "What people do on this project"**: the window for work types shared by all projects reused the per-project help. It now starts with its own sentence (new text key `work_types.help_all_intro`, 10 languages).
+
 ## [1.1.1] - 2026-11-24
 
 ### Fixed

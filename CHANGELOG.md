@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.4] - 2026-11-28
+
+### Fixed
+
+- **When the server's reply to a change went missing, the planner put the bars back without a word** (since 1.1.3). Moving, copying or deleting bookings and undo/redo could look as if nothing happened, although the server may have saved the change. The planner now says "We could not confirm that your change was saved. The plan has been reloaded, so check it before trying again." and shows what the server actually has (new text key `planner.save_unknown`, 10 languages).
+
 ## [1.1.3] - 2026-11-28
 
 ### Fixed

@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.5] - 2026-11-28
+
+### Fixed
+
+- In the planner's week and month views, a week or month cut short at the edge of the visible range (one day wide, for example) no longer shows a label cut in the middle of a letter. A column too narrow for its label is left blank and shows the full label on hover.
+- On screens 1024px wide and up, a long page heading (German “Planung”, French “Planning”) or a page with many header buttons no longer slides under the buttons and gets cut off. The heading keeps its full width and the buttons wrap onto a second row, still aligned to the right.
+
 ## [1.1.4] - 2026-11-28
 
 ### Fixed

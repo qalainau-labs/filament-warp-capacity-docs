@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.3] - 2026-11-28
+
+### Fixed
+
+- **Under heavy load, opening or refreshing the planner could stop with an error** (`Cannot read properties of undefined (reading 'from')`) and leave it loading. When the server's reply goes missing, the planner now asks once more and otherwise keeps the grid it already shows. Moves, copies, deletes and undo/redo are never sent twice: when their reply is missing, the bars go back and the planner reloads instead of showing a success.
+
 ## [1.1.2] - 2026-11-26
 
 ### Fixed

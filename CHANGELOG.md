@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-01
+
+### Added
+
+- CSP nonce support: when the app gives responses a nonce with `Vite::useCspNonce()` (a Content Security Policy without `'unsafe-inline'`), the plugin adds it to the small inline script it adds to panel pages and the shared plan page's print button, which uses `addEventListener` instead of an inline `onclick`; the field that shows a new share link's address selects its text with Alpine instead of an inline `onfocus`. Without a nonce everything works as before.
+
+### Fixed
+
+- In the planner's week view, the heading of a week cut short at the edge of the visible range was clipped in languages with longer dates (German “KW26 28. Juni”, Japanese “W26 6月28日”, Korean, Brazilian Portuguese). The planner now measures the heading and, when it does not fit, leaves the column blank with the full text on hover, as it already did for columns under 40 px.
+
 ## [1.1.5] - 2026-11-28
 
 ### Fixed

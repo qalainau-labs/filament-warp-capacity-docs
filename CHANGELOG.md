@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-03
+
+### Added
+
+- When Warp Audit is installed, booking allocations (bulk create, assigning a placeholder, shifting a project) is recorded as one named operation (`warp-capacity.book`) instead of many separate changes.
+- When Warp Audit is installed, applying a template is recorded as one named operation (`warp-capacity.apply-template`) instead of many separate changes.
+
 ## [1.2.0] - 2026-12-01
 
 ### Added

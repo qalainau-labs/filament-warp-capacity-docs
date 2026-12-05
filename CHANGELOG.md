@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-05
+
+### Added
+
+- Grouped writes expose a hidden `warp_change` Laravel Context with a source and shared operation UUID for other audit packages (owen-it, spatie), without adding a dependency or changing default output.
+- Opt-in holiday calendars per country or office, with person assignments, public iCal sources and tenant-scoped holiday management.
+- Opt-in overbooking and budget threshold alerts, grouped per recipient and tenant, with deduplication, recovery and a dry-run command.
+- Plan vs actual on Utilization compares confirmed bookings with logged hours through yesterday, by person and week or month and by project, with variance totals and off-plan people.
+- `php artisan warp:doctor` checks the installed Warp plugins in one go without changing anything: versions, the Filament and Livewire minimums, assets that were not published with `php artisan filament:assets`, migrations that have not run, saved rows without a tenant, and the queue. `php artisan about` shows a short "Warp" section. With several Warp plugins installed there is still one command and one section.
+- Smooth scrolling stops when the device asks for reduced motion, and focus rings and selected states stay visible with Windows high contrast (forced colors) and the increase contrast setting: they are drawn with lines instead of colors and shadows only. Nothing changes for other users.
+
+### Fixed
+
+- A whole day off followed by a half day off for the same person on the same date counted as a half day, leaving working time and bookings on a day off.
+
 ## [1.3.0] - 2026-12-03
 
 ### Added

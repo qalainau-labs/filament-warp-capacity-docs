@@ -34,6 +34,7 @@ Drag a booking to another week or another person, replace a placeholder with som
 - [Importing from a CSV file](#importing-from-a-csv-file)
 - [On your own pages](#on-your-own-pages)
 - [Using it from code](#using-it-from-code)
+- [Other audit packages (owen-it, spatie)](#other-audit-packages-owen-it-spatie)
 - [Who can do what](#who-can-do-what)
 - [Plugin options](#plugin-options)
 - [Using your own time off and actuals](#using-your-own-time-off-and-actuals)
@@ -661,6 +662,14 @@ ShareLinks::revoke($link);    // 404 from now on
 - The top shows everyone’s billable utilization against the target (weighted by working time), the billable hours, and who is below their target.
 - The target is set per person (*People* → **Edit**), otherwise per role (*Roles*), otherwise with `->utilizationTarget(75)` (default 75%).
 
+### Plan vs actual
+
+Use **Plan vs actual** to improve estimates and spot missing time entries. It compares all hours, billable or not: submitted and approved timesheets (or `actualsUsing()` when configured) minus confirmed bookings in the live plan (not scenarios). Requests and tentative projects are excluded from planned hours; hours logged on tentative or unplanned projects still count as actuals. Draft timesheets do not count.
+
+The comparison ends yesterday, or at the end of the selected period if earlier. The final week or month is cut to that date, including its planned hours. A difference within 10% of the plan or one hour, whichever is larger, is on target. Less logged time is amber; more is red. A period starting today or later has nothing to compare yet.
+
+Everyone stays first; people follow by the largest absolute difference, keeping their group and name order for ties. **By project** lists visible projects in the same order of absolute difference. For example: `/capacity/utilization?measure=variance&grain=week`. This page is hidden with `->financials(false)`.
+
 The `BillableUtilizationOverview` widget shows this month’s planned billable utilization, last month’s actual, and who is below target this month:
 
 ```php
@@ -739,6 +748,31 @@ class WorkReportSource extends PrintSource
 - **Tags** on a person (*People* → the person) are free labels to [filter the planner by](#skills-and-tags).
 - **Time off and holidays**: with a person, it is their time off; without, it is a holiday for everyone (also for placeholders). Whole days or half days. Time off can also be added from the sun button on a person’s row in the planner.
 - A person’s billable [utilization target](#billable-utilization) is set in **Edit** too.
+
+
+### Holiday calendars per country or office
+
+Plan teams in different countries together, while keeping their local public holidays:
+
+```php
+FilamentWarpCapacityPlugin::make()->holidayCalendars()
+```
+
+In **Capacity settings → Holiday calendars**, create a calendar such as Japan or Berlin office. Choose it in a person’s **Edit** window, or select several people and use **Set holiday calendar**. When entering a holiday in **Time off and holidays** or the planner, choose **Holiday for**; leave it empty for **Everyone**.
+
+An optional public iCal link can read a country’s holidays, such as Google Calendar’s public “Holidays in Germany” calendar. Copy its public iCal URL into the calendar. Links are read again after one hour; internal network addresses are refused. Manually entered holidays count alongside imported days.
+
+Each person gets holidays for everyone plus those of their own calendar; in the planner, a calendar holiday shows with the holiday pattern on that person’s row only. Placeholders only get holidays for everyone. The denominator for FTE and person-months also only subtracts holidays for everyone.
+
+Custom sources may return a calendar ID using `timeOffUsing()`:
+
+```php
+->timeOffUsing(fn () => [
+    ['holiday_calendar' => $japanCalendarId, 'starts_on' => '2027-01-01', 'ends_on' => '2027-01-01'],
+])
+```
+
+Deleting a calendar deletes its entered holidays and removes it from its people. Turning `holidayCalendars(false)` off returns to the existing behavior: calendar assignments and calendar-specific holidays are ignored. Calendar feeds include entered holidays for the person’s calendar, but do not include days read from its iCal link.
 
 ## Calendar feeds
 
@@ -821,6 +855,7 @@ Warp Capacity can tell people about their plan:
 | **Your plan has changed** — the projects that changed and their bookings for the next four weeks | Someone else books, moves or deletes their work in the live plan (not in a scenario, and not when they change their own bookings). One message per person once the changes stop for 10 minutes, so dragging a bar around sends one message, not ten. | `warp-capacity:send-plan-changes` |
 | **Your week of …** — hours per project, the total against their working time, and their days off | Every Monday | `warp-capacity:send-week-ahead` |
 | **Your timesheet … is not submitted** — the hours that were planned | People with planned work whose timesheet for the week is not submitted or approved | `warp-capacity:remind-timesheets` |
+| **Overbooked people and budgets to look at** — one message per recipient, with newly reached conditions | Someone is booked over 100% in the coming weeks, or a project’s budget use reaches a threshold (turned on with `alerts()`) | `warp-capacity:send-alerts` |
 | **Your timesheet … was sent back** — with the reason | Right away, when an approver sends it back | — |
 
 Turn them on in the plugin and say who receives them. People are often not users; `notifyUsing` returns the user (or anything [notifiable](https://laravel.com/docs/notifications)) for a person:
@@ -851,6 +886,39 @@ Schedule::command('warp-capacity:remind-timesheets')->weeklyOn(5, '15:00');
 - `send-week-ahead --week=2026-11-02` and `remind-timesheets --week=…` send for another week (any day of it). `remind-timesheets --last` reminds about last week.
 - With tenancy, the commands send to each team through its panel, so people only see their own team’s projects and links. Panels using `tenantKeyUsing()` instead of Filament tenancy are not covered by the commands; the *sent back* message still works.
 - Messages are written in each recipient’s language when the notifiable implements `HasLocalePreference`. They are sent as the command runs; to queue them, run the commands from a queued job.
+
+### Alerts: overbooked people and budgets
+
+Find out about overbooked people and budgets without opening the planner or Projects. Alerts are opt-in and separate from `notifications()`; enabling alerts does not record plan changes.
+
+```php
+FilamentWarpCapacityPlugin::make()
+    ->alerts(
+        notify: fn (string $kind, ?Project $project, ?Employee $person) => User::role('resource-manager')->get(),
+        overbooked: true,
+        budget: [80, 100],
+        weeks: 4,
+        channels: ['mail', 'database'],
+    );
+
+// routes/console.php
+Schedule::command('warp-capacity:send-alerts')->dailyAt('8:00');
+// For a Monday summary instead: ->weeklyOn(1, '8:00')
+```
+
+| Argument | Meaning |
+| --- | --- |
+| `notify` | Returns the recipients: one notifiable, an iterable (array or Collection), or null. Receives `kind` (`overbooked` or `budget`), `project`, `person` and `record` by name; the unrelated project/person is null. Only recipients returned here receive alerts; objects without `notify()` are ignored. |
+| `overbooked` | Check people above 100.5% working time, or booked with no working time. Defaults to true. |
+| `budget` | Budget percentages, default `[80, 100]`. Positive integers only; values above 1000 become 1000, duplicates are removed and values sorted. |
+| `weeks` | Weeks to check, starting this week. Default 4, limited to 1–26. |
+| `channels` | Laravel notification channels, default `['mail']`. The database channel uses the bell setup described above. |
+
+Overbooking uses the same confirmed allocations and working time as the planner's red cells; tentative projects and pending requests do not count. Budget use is the same as Projects' **Budget used**, using actual hours or revenue in the project's currency. If several thresholds have been reached since the last run, only the highest new threshold produces a line; lower reached thresholds are also recorded.
+
+Each recipient gets one message per run and tenant, with overbooked person/weeks first, then budgets in descending percentage order. A condition is sent only once. When overbooking resolves or a larger budget lowers use below a threshold, its record is removed, so it can alert again. Old overbooking records are deleted after 30 days. Recipients can use `HasLocalePreference` for messages in their language.
+
+With Filament tenancy, the command visits each tenant with live bookings or budget settings and sends only that tenant's people and projects. Preview the lines with `php artisan warp-capacity:send-alerts --dry-run`: it sends nothing and does not change alert records.
 
 ## Using it from code
 
@@ -994,6 +1062,43 @@ class BookingImporter extends Importer
 }
 ```
 
+## Other audit packages (owen-it, spatie)
+
+During a grouped write, Warp adds hidden Laravel Context under `warp_change`:
+`['id' => string (UUID), 'source' => string, 'meta' => array]`. Metadata contains
+only scalars, null, and lists of scalars or null. The context is available while
+the operation runs, including model events, and is removed in `finally` even if
+it throws. Nested operations keep the outer operation's ID and source.
+No audit dependency is required; without a listener, this does not change your
+records or the interface.
+
+For **owen-it/laravel-auditing**, add this method to your Auditable model:
+
+```php
+public function generateTags(): array
+{
+    $change = \Illuminate\Support\Facades\Context::getHidden('warp_change');
+
+    return $change ? ['warp:'.$change['source'], 'warp-change:'.$change['id']] : [];
+}
+```
+
+For **spatie/laravel-activitylog**, add this listener in `AppServiceProvider::boot()`:
+
+```php
+\Spatie\Activitylog\Models\Activity::saving(function ($activity) {
+    if ($change = \Illuminate\Support\Facades\Context::getHidden('warp_change')) {
+        $activity->batch_uuid ??= $change['id'];
+        $activity->properties = $activity->properties->put('warp', $change);
+    }
+});
+```
+
+Laravel also copies hidden Context to queued jobs dispatched inside the operation.
+When Warp Audit is installed, the same ID is used for its `operation_key`.
+
+Sources: `warp-capacity.book` (creating several bookings at once, moving a project's bookings, assigning a placeholder to a person) and `warp-capacity.apply-template` (applying a project template).
+
 ## Who can do what
 
 ```php
@@ -1114,6 +1219,8 @@ Good to know:
 | `bookingRequests()`, `canApproveBookings(fn)` | See [Booking requests and approval](#booking-requests-and-approval). |
 | `utilizationTarget(int)` | The billable utilization target in %, for people and roles without their own. Default `75`. |
 | `hiringLeadTime(int)` | Weeks hiring takes, for the [hiring forecast](#hiring-forecast). Default `8`. |
+| `alerts(...)` | Send [overbooking and budget alerts](#alerts-overbooked-people-and-budgets) to selected recipients. Off by default. |
+| `holidayCalendars(bool)` | Enable country or office holiday calendars. Off by default. |
 | `calendarFeeds()` | Turn on [calendar feeds](#calendar-feeds). Off by default. |
 | `timeOffUsing(fn)`, `actualsUsing(fn)` | See below. |
 | `tenantKeyUsing(fn)` | See [Multi-tenancy](#multi-tenancy). |
@@ -1245,7 +1352,7 @@ That is all. The panel’s other settings (the tenant menu, registration, billin
 
 ### What is kept per team
 
-- **Everything Warp Capacity stores:** bookings, placeholders, scenarios, time off and holidays, roles and rates, people’s settings (role, working week, skills), project settings and budgets, timesheets and their hours. Each row gets the team in `tenant_type` (the model’s morph class) and `tenant_id` (its key) when it is saved and is only read back for that team.
+- **Everything Warp Capacity stores:** bookings, placeholders, scenarios, time off and holidays, holiday calendars, roles and rates, people’s settings (role, working week, skills), project settings and budgets, timesheets and their hours. Each row gets the team in `tenant_type` (the model’s morph class) and `tenant_id` (its key) when it is saved and is only read back for that team.
 - **Your people and projects:** the planner, the forms, *People*, *Projects*, *Demand and supply*, *Find someone*, the Excel download and the dashboard widget only show the team’s people and projects. Warp Capacity limits them for you, the same way Filament limits a resource: through the panel’s *ownership relationship* — `team` for `->tenant(Team::class)`, or what you pass as `ownershipRelationship:`.
 - **What comes from the browser:** a booking, a person, a project, a placeholder, a scenario or a timesheet of another team is refused, even when someone sends its ID by hand.
 
@@ -1327,6 +1434,20 @@ $response->headers->set(
 ```
 
 Keep `'unsafe-eval'`: the Alpine.js bundled with Livewire evaluates `x-data` and `x-on` expressions with `new Function`.
+
+## Troubleshooting
+
+### `php artisan warp:doctor`
+
+If something does not work after installing or updating, run:
+
+```bash
+php artisan warp:doctor
+```
+
+It checks every Warp plugin in your app at once and changes nothing: the installed versions and whether Filament and Livewire meet each plugin's minimum, whether `php artisan filament:assets` was run after the last update, whether all Warp migrations have run, saved rows that a tenant panel cannot see, and the queue (the `sync` driver, failed Warp jobs). It exits with code 1 when it finds an error, so you can also run it after a deploy. Add `--json` for a machine-readable report. `php artisan about` also shows a short "Warp" section (versions and assets).
+
+When you contact support, please paste the output.
 
 ## Support
 

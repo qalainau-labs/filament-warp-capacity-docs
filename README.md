@@ -9,6 +9,7 @@ Drag a booking to another week or another person, replace a placeholder with som
 ![Warp Capacity](https://raw.githubusercontent.com/qalainau-labs/filament-warp-capacity-docs/main/art/banner.jpg)
 
 - [What it does](#what-it-does)
+- [Warp Capacity or Warp Scheduler?](#warp-capacity-or-warp-scheduler)
 - [Installation](#installation)
   - [AI coding assistants (Laravel Boost)](#ai-coding-assistants-laravel-boost)
 - [Quick start](#quick-start)
@@ -64,6 +65,12 @@ Drag a booking to another week or another person, replace a placeholder with som
 | **Your models stay yours** | People and projects are your own Eloquent models. Warp Capacity only stores bookings, settings and timesheets in its own tables. |
 
 ![The planner](https://raw.githubusercontent.com/qalainau-labs/filament-warp-capacity-docs/main/art/planner.png)
+
+## Warp Capacity or Warp Scheduler?
+
+Warp Capacity plans how much of each person goes to which project, week by week (50%, 16 hours a week, 0.5 FTE), and follows the plan with timesheets and budgets. It does not book times of the day.
+
+To book appointments, shifts, jobs or rooms with a start and an end time, check for overlaps, or draw a Gantt chart of tasks, use [Warp Scheduler](https://demo.warpui.com/scheduler) instead. Its timeline uses your own models as the events. The two can work together: `Bookings::sync()` follows the tasks of a Warp Scheduler (or any model) as bookings in the planner (see [Using it from code](#using-it-from-code)).
 
 ## Installation
 
@@ -1445,7 +1452,7 @@ If something does not work after installing or updating, run:
 php artisan warp:doctor
 ```
 
-It checks every Warp plugin in your app at once and changes nothing: the installed versions and whether Filament and Livewire meet each plugin's minimum, whether `php artisan filament:assets` was run after the last update, whether all Warp migrations have run, saved rows that a tenant panel cannot see, and the queue (the `sync` driver, failed Warp jobs). It exits with code 1 when it finds an error, so you can also run it after a deploy. Add `--json` for a machine-readable report. `php artisan about` also shows a short "Warp" section (versions and assets).
+It checks every Warp plugin in your app at once and changes nothing: the installed versions and whether Filament and Livewire meet each plugin's minimum, whether `php artisan filament:assets` was run after the last update, whether all Warp migrations have run, saved rows that a tenant panel cannot see, and the queue (the `sync` driver, failed Warp jobs). It exits with code 1 when it finds an error, so you can also run it after a deploy. Add `--json` for a machine-readable report. If the Warp tables live on a database connection other than the default one, add `--database=<connection>` to check the migrations and tenant rows there. `php artisan about` also shows a short "Warp" section (versions and assets).
 
 When you contact support, please paste the output.
 

@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.5.1] - 2026-12-21
+
+### Fixed
+
+- On PHP 8.5, people without a holiday calendar no longer raise the deprecation “Using null as an array offset” when their holidays and working days are counted.
+
 ## [1.5.0] - 2026-12-07
 
 ### Added

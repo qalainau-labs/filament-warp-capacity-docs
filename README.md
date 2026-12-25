@@ -278,7 +278,7 @@ Click a bar at the week where you want to cut it and press **Split**. The form a
 - A booking that repeats *every 2 weeks* (or 3, 4) keeps counting the same weeks: the second part starts on the Monday of the next counted week.
 - A request stays a request: both parts wait for approval.
 - Bookings that [follow your own data](#following-your-own-data-warp-scheduler-tasks-orders-) cannot be split, also not from code: one record of yours stays one booking.
-- **Ctrl+Z** joins the two parts again.
+- **Ctrl+Z** joins the two parts again, unless the second part has got a note of its own: then nothing is joined, so the note is not lost, and a message says so.
 
 ### Select several bars and move them together
 
@@ -799,7 +799,7 @@ To go the other way — **read people’s own calendars as time off** — see [`
 
 ## Importing from a CSV file
 
-Moving from a spreadsheet or another tool? Two imports read CSV files (comma, semicolon or tab, with a header row; Excel’s BOM is fine). People and projects are found by their name (as shown in Warp Capacity, any case) or their ID.
+Moving from a spreadsheet or another tool? Two imports read CSV files (comma, semicolon or tab, with a header row; Excel’s BOM is fine). People and projects are found by their name (as shown in Warp Capacity, any case) or their ID. If two people or two projects have the same name, write the ID: a row with that name is skipped and reported.
 
 **Bookings** — **More** → **Import bookings** in the planner:
 

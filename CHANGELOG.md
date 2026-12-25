@@ -5,7 +5,12 @@ All notable changes to `qalainau/filament-warp-capacity` will be documented in t
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.6.0] - 2026-12-25
+
+### Changed
+
+- Importing bookings or past hours from CSV: a row whose person or project name belongs to more than one is now skipped and reported (“Use the ID instead”). Before, it was booked on the first one found. To import such rows, write the ID in the `person` or `project` column.
+- Undoing a split is refused when the second part has a note that differs from the first part’s. Before, that note was deleted without a word. To join the parts by hand, copy the note to the first booking, delete the second and extend the first.
 
 ## [1.5.1] - 2026-12-21
 

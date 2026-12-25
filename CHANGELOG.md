@@ -5,6 +5,19 @@ All notable changes to `qalainau/filament-warp-capacity` will be documented in t
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.7.0] - 2026-12-25
+
+### Changed
+
+- **Exchange rates**, **Phases**, **Expenses** and **Work types** write only the rows you added, changed or removed, and the project **Settings**, a person’s profile (with rate changes) and **Close timesheets** write only what you changed. The same goes for editing a **project template**: only what you changed, added or removed in it is written. What a colleague added or changed while the window was open stays. If you both changed the same thing, nothing is saved, a message says so and your typing stays in the window.
+- A notification that cannot be sent (plan changes, week ahead, timesheet reminders, alerts, rejected timesheets, approved or declined requests) no longer stops the others or raises an error; it is reported to your error log. A plan change that could not be sent is sent on the next run, and so is an alert that reached nobody.
+- The booking events (`BookingCreated`, `BookingUpdated`, `BookingDeleted`, `BookingRequested`, `BookingApproved`) are now dispatched after the database transaction commits, so a booking that is rolled back is not announced. Listeners receive a copy of the booking as it was saved. `BookingDeclined` is unchanged.
+
+### Fixed
+
+- Editing a booking: only what you changed is written, so a colleague’s change to something else stays. Before, the save was refused and the window closed with your typing. If you both changed the same thing (the person, dates, amount and repeat count as one), nothing is saved, a message says so and the window stays open.
+- Installing on a database connection with a table prefix (and `prefix_indexes`) failed on MySQL because one index name was too long. Only new installations change.
+
 ## [1.6.0] - 2026-12-25
 
 ### Changed

@@ -207,7 +207,7 @@ The lines above the grid say what the numbers mean in the unit you picked and wh
 
 The strip above each person counts **all** their bookings for each column. In the project view, it is still the person’s total, so you see when someone on your project is overbooked elsewhere. Project rows add up everyone on the project in the unit you picked; in %, it is a share of one full-time person (two people booked full time show 200%).
 
-**Changes made elsewhere.** Every drag is saved at once. If someone else changed the same booking since your screen loaded it, the drag is not saved: you are told, and the plan is reloaded with their change. When you come back to the window after a while, the plan is reloaded too.
+**Changes made elsewhere.** Every drag is saved at once. If someone else changed the same booking since your screen loaded it, the drag is not saved: you are told, and the plan is reloaded with their change. When you come back to the window after a while, the plan is reloaded too. The booking window writes only what you changed in it, and keeps what someone else changed meanwhile; if you both changed the same thing, nothing is saved and the window stays open.
 
 **Download** at the top writes the plan to Excel or CSV: one row per person and placeholder, one column per week or month, in the unit you choose. Overbooked cells are red in Excel.
 
@@ -265,6 +265,8 @@ The bookmark button (**Save this view**) saves how the planner looks now under a
 - A view is yours alone. People who may manage the settings can tick **Share with everyone who can open the planner**; shared views are marked in the list, and only those people can change or delete them.
 - Saving under a name you already used replaces that view.
 - Each person can keep 30 views. The scenario and the dates on screen are not part of a view.
+
+**Two people with the same window open.** Saving a window (exchange rates, phases, expenses, work types, project settings, a person, closing timesheets) writes only what you added, changed or removed. If a colleague changed the same thing in the meantime, nothing is saved: close the window, open it again and make your change.
 
 ## Splitting, moving several bookings and shifting a project
 
@@ -567,6 +569,7 @@ What you should know:
 - Changing or deleting a template does not change projects already planned with it.
 - **Remove what a template added** in the project’s ⋮ menu deletes the phases, milestones and bookings of one application — also bookings since given to a real person — and puts back the budget the project had before, unless it was changed in the meantime. Bookings and phases you added by hand stay. Someone whose bookings need approval cannot remove an application once one of its bookings is confirmed.
 - Creating, changing, applying and removing are for people who may manage the settings (`canManage()`), because a template writes phases and budgets. `->canManageTemplates(fn (User $user) => …)` gives it to other people, and `->templates(false)` turns templates off for a panel.
+- Two people can edit the same template: saving writes only what you changed, added or removed in the window, so what a colleague added stays. If you both changed the same thing, nothing is saved and a message says so.
 - A template has at most 50 phases and milestones and 100 roles to book; days go up to 3,650.
 
 From code — for example to plan every new project when it is created:
@@ -980,6 +983,8 @@ Bookings::forTenant($team, fn () => Bookings::book($employee, $project, '2026-12
 ```
 
 ### Events
+
+The events are dispatched after the database transaction commits, so a booking made inside a transaction of your app that is rolled back is not announced. `BookingDeclined` is the exception: it is dispatched at once, while the request still exists.
 
 Every change to the live plan — from the planner, a scenario being applied, a request being approved, or your code — fires an event with the booking (`$event->booking`). Changes inside a scenario do not.
 

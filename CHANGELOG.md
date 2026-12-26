@@ -5,6 +5,15 @@ All notable changes to `qalainau/filament-warp-capacity` will be documented in t
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+## [1.7.1] - 2026-12-26
+
+### Security
+
+- A signed-in user who could open a CSV import could get the address of another file on the same storage disk. The field now takes only a file you upload.
+- Calendars read from a web address are now fetched uncompressed, and a compressed answer is refused, so the size limit holds.
+
 ## [1.7.0] - 2026-12-25
 
 ### Changed

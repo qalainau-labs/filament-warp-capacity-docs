@@ -794,7 +794,7 @@ FilamentWarpCapacityPlugin::make()->calendarFeeds()
 
 *My timesheet* then has **Add to my calendar**: a private link to copy into the calendar app (*From URL* / *Subscribe from web* / *New calendar subscription*). The calendar shows each confirmed booking as an all-day event (“Website (4 h a day)”), [repeating bookings](#repeating-bookings) as repeating events, and the person’s time off and holidays as free time. Calendar apps fetch it again every few hours.
 
-- The link has no login: anyone who has it can read that person’s bookings. That is why it is off by default. **Make a new link** stops the old one.
+- The link has no login: anyone who has it can read that person’s bookings. That is why it is off by default. **Make a new link** stops the old one. The database holds only a hash of the link's secret and a copy encrypted with your `APP_KEY`.
 - It covers three months back and a year ahead. With tenancy, a link only ever shows its own team.
 - The route is `GET /warp-capacity/calendar/{token}.ics` (named `warp-capacity.calendar`), limited to 60 requests a minute.
 

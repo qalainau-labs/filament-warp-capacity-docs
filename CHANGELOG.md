@@ -5,6 +5,16 @@ All notable changes to `qalainau/filament-warp-capacity` will be documented in t
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.8.1] - 2026-12-27
+
+Run `php artisan filament:assets` after this update.
+
+### Fixed
+
+- Pressing “Later” or “Earlier” several times in a row now moves once for every press. Before, presses made while the grid was still moving were partly lost.
+- On slower devices, switching between days, weeks and months could show a much later period instead of today. It now opens on today.
+- Changing the scenario or the number of months again while the screen was still loading could put an earlier choice back, so you could end up editing a different scenario. The last choice now stays.
+
 ## [1.8.0] - 2026-12-27
 
 Run `php artisan migrate` after this update. The calendar links that people already use keep working, before and after the migration.

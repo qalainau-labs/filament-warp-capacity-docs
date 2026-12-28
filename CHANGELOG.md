@@ -5,6 +5,13 @@ All notable changes to `qalainau/filament-warp-capacity` will be documented in t
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.8.2] - 2026-12-28
+
+### Fixed
+
+- One booking that runs for many years made the projects page, the reports and shared project pages very slow, or kept them from opening. They now open at once, with the same totals.
+- With a panel time zone east of UTC, such as Asia/Tokyo, a booking that repeats every two or more weeks could be counted in the wrong weeks. It now follows the week the booking starts in.
+
 ## [1.8.1] - 2026-12-27
 
 Run `php artisan filament:assets` after this update.

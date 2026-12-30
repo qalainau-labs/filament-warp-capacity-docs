@@ -822,7 +822,7 @@ Alice Martin,Website,2026-10-05,7.5,Design review
 Alice Martin,Website,2026-10-06,"6,5",
 ```
 
-Each person’s week becomes an **approved** timesheet (so it counts as actuals right away). Weeks that already have a submitted or approved timesheet are skipped; a draft is added to.
+Each person’s week becomes an **approved** timesheet (so it counts as actuals right away). Weeks that already have a submitted or approved timesheet are skipped. A draft is added to: the hours go to the row without a work type, a note in the file replaces the note of that row, and everything else in the draft stays as it is.
 
 Rows that cannot be read are skipped; afterwards you see how many were imported and the first skipped rows with the reason (“Row 4: Nobody called “Ann”.”). Up to 5,000 rows at a time.
 

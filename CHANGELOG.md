@@ -5,6 +5,15 @@ All notable changes to `qalainau/filament-warp-capacity` will be documented in t
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.8.3] - 2026-12-29
+
+Run `php artisan filament:assets` after this update.
+
+### Fixed
+
+- **Undo** and **Redo** in the plan could overwrite or delete a booking, or move a phase, that someone else had changed since. It is now left as it is, with a message.
+- Importing past hours from a CSV no longer removes the work types and daily notes already in a draft week. A note in the file replaces only the project's note on the row without a work type.
+
 ## [1.8.2] - 2026-12-28
 
 ### Fixed
